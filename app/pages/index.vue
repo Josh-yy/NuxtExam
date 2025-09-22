@@ -1,121 +1,158 @@
 <template>
-	<v-container>
-		<h2>
-			<v-icon icon="mdi-vuetify" />
-			Starter Template
-		</h2>
-		<h5>Nuxt 3 / Vuetify / Graphql / Pinia</h5>
-		<h3 class="my-5">
-			Example Pinia
-			<v-chip color="blue">useCounter</v-chip>
-		</h3>
-		<v-card class="mx-auto my-12" max-width="374">
-			<v-card-title class="text-blue">Pinia useCounter()</v-card-title>
-			<v-card-item>
-				<v-card-text>
-					<v-chip>count:</v-chip>
-					{{ store.count }}
-				</v-card-text>
-				<v-card-text>
-					<v-chip>doubleCount:</v-chip>
-					{{ store.doubleCount }}
-				</v-card-text>
-			</v-card-item>
+	<v-container class="d-flex flex-column ga-4">
+		<v-row>
+			<v-col class="d-flex justify-space-between align-center" rounded="lg">
+				<h2 class="text-h5 font-weight-bold">Launches</h2>
 
-			<v-card-actions><v-btn color="blue" @click="store.increment()">Increment</v-btn></v-card-actions>
+				<v-btn
+				@click="showFilter = !showFilter"
+				color="blue"
+				variant="tonal"
+				>
+				{{ showFilter ? 'Hide Filter' : 'Filter' }}
+				</v-btn>
+			</v-col>
+		</v-row>
+
+		<v-expand-transition>
+			<div v-if="showFilter" class="d-flex flex-wrap ga-4 mt-4">
+				<v-number-input
+				v-model="minYear"
+				placeholder="Enter year"
+				label="Starting Year"
+				type="number"
+				variant="outlined"
+				clearable
+				/>
+				<v-number-input
+				v-model="maxYear"
+				placeholder="Enter year"
+				label="Ending Year"
+				type="number"
+				variant="outlined"
+				clearable
+				/>
+				<v-select
+				:items="['ascending', 'descending']"
+				v-model="order"
+				label="Sort"
+				variant="outlined"
+				/>
+			</div>
+		</v-expand-transition>
+
+		<v-card elevation="2" rounded="lg">
+			<v-table hover>
+				<thead>
+					<tr>
+						<th class="text-left text-subtitle-1 font-weight-bold">Mission Name</th>
+						<th class="text-left text-subtitle-1 font-weight-bold">Rocket</th>
+						<th class="text-left text-subtitle-1 font-weight-bold">Launch Site</th>
+						<th class="text-left text-subtitle-1 font-weight-bold">Launch Date</th>
+						<th class="text-center text-subtitle-1 font-weight-bold">Action</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr v-if="status === 'pending'">
+						<td colspan="5">
+						<v-skeleton-loader type="table-row@10"></v-skeleton-loader>
+						</td>
+					</tr>
+					<tr
+						v-if="paginatedLaunches.length > 0"
+						v-for="launch in paginatedLaunches"
+						:key="launch.id"
+					>
+						<td>{{ launch.mission_name }}</td>
+						<td>
+							<v-chip color="deep-purple" variant="flat" size="small">
+								{{ launch.rocket.rocket.name }}
+							</v-chip>
+						</td>
+						<td>{{ launch?.launch_site?.site_name ?? 'Not available' }}</td>
+						<td>
+							<v-chip color="green" variant="tonal" size="small">
+								{{ new Date(launch.launch_date_local).toLocaleDateString() }}
+							</v-chip>
+						</td>
+						<td class="d-flex justify-center align-center">
+							<v-btn
+							icon
+							variant="text"
+							color="red"	 
+							@click="useToggleFavorites(favorites, launch)"
+							>
+								<span 
+								v-if="favorites.isFavorite(launch.id)"
+								class="d-flex justify-center align-center"
+								>
+									<img
+										style="width: 24px; height: 24px;"
+										src="~/assets/icons/heart-filled.svg"
+										alt="filled-heart-icon"
+									/>
+								</span>
+								<span 
+								v-else
+								class="d-flex justify-center align-center"
+								>
+									<img
+										style="width: 24px; height: 24px;"
+										src="~/assets/icons/heart.svg"
+										alt="heart-icon"
+									/>
+								</span>
+							</v-btn>
+						</td>
+					</tr>
+
+					<tr v-if="status !== 'pending' && paginatedLaunches.length === 0">
+						<td colspan="5" class="text-center">
+							No launches found
+						</td>
+					</tr>
+					
+					<tr>
+						<td colspan="5">
+							<pagination
+								v-model:page="page"
+								v-model:limit="limit"
+								:total-items="sortedLaunches.length"
+							/>
+
+						</td>
+					</tr>
+
+				</tbody>
+			</v-table>
 		</v-card>
-
-		<h3 class="my-5">
-			Example Vuetify
-			<v-chip color="blue">Card</v-chip>
-		</h3>
-		<v-card class="mx-auto my-12" max-width="374">
-			<template #progress>
-				<v-progress-linear color="deep-purple" height="10" indeterminate />
-			</template>
-
-			<v-img height="250" src="https://cdn.vuetifyjs.com/images/cards/cooking.png" />
-
-			<v-card-title>Cafe Badilico</v-card-title>
-
-			<v-card-text>
-				<v-row align="center" class="mx-0">
-					<ClientOnly>
-						<v-rating :value="4.5" color="amber" dense half-increments readonly size="14" />
-						<div class="grey--text ms-4">4.5 (413)</div>
-					</ClientOnly>
-				</v-row>
-
-				<div class="my-4 text-subtitle-1">$ • Italian, Cafe</div>
-
-				<div>
-					Small plates, salads & sandwiches - an intimate setting with 12 indoor seats plus patio
-					seating.
-				</div>
-			</v-card-text>
-
-			<v-divider class="mx-4" />
-
-			<v-card-title>Tonight's availability</v-card-title>
-
-			<v-card-text>
-				<v-chip-group v-model="selection" active-class="deep-purple accent-4 white--text" column>
-					<v-chip>5:30PM</v-chip>
-
-					<v-chip>7:30PM</v-chip>
-
-					<v-chip>8:00PM</v-chip>
-
-					<v-chip>9:00PM</v-chip>
-				</v-chip-group>
-			</v-card-text>
-
-			<v-card-actions>
-				<v-btn color="deep-purple lighten-2">Reserve</v-btn>
-			</v-card-actions>
-		</v-card>
-		<h3 class="my-5">
-			Example Vuetify
-			<v-chip color="blue">SimpleTable</v-chip>
-			<v-chip color="orange">Data from spaceX graphql</v-chip>
-		</h3>
-		<p>There are {{ ships?.length || 0 }} ships.</p>
-		<v-table>
-			<thead>
-				<tr>
-					<th class="text-left">Name</th>
-					<th class="text-left">Active</th>
-				</tr>
-			</thead>
-			<tbody>
-				<tr v-for="ship in ships" :key="ship.name">
-					<td>{{ ship.name }}</td>
-					<td>
-						<v-chip :color="ship.active ? 'green' : 'red'">{{ ship.active }}</v-chip>
-					</td>
-				</tr>
-			</tbody>
-		</v-table>
 	</v-container>
 </template>
+
 <script lang="ts" setup>
-const store = useCounter()
-const selection = ref(0)
-const query = gql`
-	query getShips {
-		ships {
-			id
-			name
-			active
-		}
-	}
-`
-const { data } = useAsyncQuery<{
-	ships: {
-		id: string
-		name: string
-		active: boolean
-	}[]
-}>(query)
-const ships = computed(() => data.value?.ships ?? [])
+import pagination from '~/components/pagination.vue'
+import { useFilterByYear } from '~/composables/filterByYear'
+import { useSortOrder } from '~/composables/sortOrder'
+import { GET_LAUNCHES } from '~/graphql/getLunches'
+import { useFavorites } from '~/stores/useFavorites'
+import { useToggleFavorites } from '~/composables/toggleFavorites'
+import type { Launch } from '~/types/spaceXApi.ts'
+
+const showFilter = ref(false)
+const limit = ref(10)
+const page = ref(1)
+
+const { data, status } = useAsyncQuery<{
+  launches: Launch[]
+}>(GET_LAUNCHES)
+
+const allLaunches = computed(() => data.value?.launches ?? [])
+const { minYear, maxYear, setMinYear, setMaxYear, filteredLaunches } = useFilterByYear(allLaunches)
+const { order, setOrder, sortedLaunches } = useSortOrder(filteredLaunches)
+const favorites = useFavorites()
+
+const paginatedLaunches = computed(() => {
+	const start = (page.value - 1) * limit.value
+	return sortedLaunches.value.slice(start, start + limit.value)
+});
 </script>
