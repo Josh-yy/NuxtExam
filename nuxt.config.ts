@@ -5,6 +5,7 @@ export default defineNuxtConfig({
 	future: { compatibilityVersion: 4 },
 	build: { transpile: ['vuetify'] },
 	imports: { dirs: ['./stores'] },
+	css: ['~/assets/reset.css'],
 
 	apollo: {
 		autoImports: true,
