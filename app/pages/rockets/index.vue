@@ -1,17 +1,26 @@
 <template v-if="selectedRocket" class="fill-height fill-width">
   <v-container class="poster-layout">
+    
+    <RocketSelector
+      :rockets="rockets"
+      v-model:currentRocket="currentRocket"
+      v-model:selectedRocketIds="selectedRocketIds"
+      :showOptions="showOptions"
+      @toggle-options="showOptions = !showOptions"
+      @done="handleDone"
+    />
+
+    <RocketComparisonModal
+      v-model:showComparisonModal="showComparisonModal"
+      :rocketsToCompare="rocketsToCompare"
+      :selectedRocketIds="selectedRocketIds"
+      :availableRockets="availableRockets"
+      @remove-rocket="removeRocket"
+      @add-rocket="addRocket"
+    />
+
     <div class="title-container">
       <h1 class="rocket_name">{{ selectedRocket.name }}</h1>
-    </div>
-
-    <div class="select-overlay ">
-      <v-select
-        :items="rockets"
-        v-model="currentRocket"
-        item-title="name"
-        item-value="name"
-        variant="outlined"
-      />
     </div>
 
     <v-row justify="center">
@@ -21,7 +30,6 @@
         </p>
       </v-col>
     </v-row>
-
 
     <v-row class="text-center">
       <RocketInfo label="First Flight" :value="formatDate(selectedRocket.first_flight)" />
@@ -33,6 +41,7 @@
   </v-container>
 </template>
 
+
 <script lang="ts" setup>
 import RocketInfo from '~/components/rocketInfo.vue'
 import { GET_ROCKETS } from '~/graphql/getRockets'
@@ -40,16 +49,41 @@ import { useDisplaySelected } from '~/composables/displaySelected'
 import { formatDate } from '~/composables/formatDate'
 import type { Rocket } from '~/types/spaceXApi.ts'
 
-const { data, status } = await useAsyncQuery<{
-  rockets: Rocket[]
-}>(GET_ROCKETS)
+const showOptions = ref(false)
+const showComparisonModal = ref(false)
+const selectedRocketIds = ref<string[]>([])
 
+const { data, status } = await useAsyncQuery<{ rockets: Rocket[] }>(GET_ROCKETS)
 const rockets = computed(() => data.value?.rockets ?? [])
 
 const { currentRocket, setCurrentRocket, selectedRocket } = useDisplaySelected(rockets)
 
+function handleDone() {
+  showOptions.value = false
+  if (selectedRocketIds.value.length > 0) {
+    showComparisonModal.value = true
+  }
+}
 
+const rocketsToCompare = computed(() =>
+  rockets.value.filter(r => selectedRocketIds.value.includes(r.id))
+)
+
+const availableRockets = computed(() =>
+  rockets.value.filter(r => !selectedRocketIds.value.includes(r.id))
+)
+
+function removeRocket(id: string) {
+  selectedRocketIds.value = selectedRocketIds.value.filter(r => r !== id)
+}
+
+function addRocket(id: string) {
+  if (!selectedRocketIds.value.includes(id)) {
+    selectedRocketIds.value.push(id)
+  }
+}
 </script>
+
 
 <style>
 
@@ -78,14 +112,6 @@ const { currentRocket, setCurrentRocket, selectedRocket } = useDisplaySelected(r
   letter-spacing: 0.1em;
   text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.7);
 }
-
-.select-overlay {
-  position: absolute;
-  top: 2%;
-  right:  2%;
-}
-
-
 
 
 </style>
