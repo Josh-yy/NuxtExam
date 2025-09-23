@@ -21,7 +21,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 				myTheme: {
 					dark: true,
 					colors: {
-						primary: '#522100',
+						primary: '#e53935',
 						secondary: '#FF9800',
 						background: '#1b1b1b',
 						surface: '#2c2c2c',
