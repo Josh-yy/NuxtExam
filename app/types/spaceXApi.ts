@@ -22,12 +22,15 @@ export interface Rocket {
     first_flight?: string
     height?: { 
         meters?: number
+        feet?: number
     }
     diameter?: { 
         meters?: number
+        feet?: number
     }
     mass?: { 
         kg?: number
+        lb?: number
     }
     stages?: number
 }
