@@ -1,5 +1,5 @@
 export function useDisplaySelected(rockets: Ref<any[]>) {
-  const currentRocket = ref<string | null>(null)
+  const currentRocket = ref<string>('')
 
   watch(
     rockets,
@@ -11,7 +11,7 @@ export function useDisplaySelected(rockets: Ref<any[]>) {
     { immediate: true }
   )
 
-  function setCurrentRocket(newRocketId: string | null) {
+  function setCurrentRocket(newRocketId: string) {
     currentRocket.value = newRocketId
   }
 

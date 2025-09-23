@@ -1,4 +1,4 @@
-export function formatDate(date: Date | string): string {
+export function formatDate(date: any): string {
   const d = new Date(date)
 
   const year = d.getFullYear()
